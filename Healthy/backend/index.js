@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
+const clinicRoutes = require('./routes/clinics');
 require('dotenv').config();
 
 const app = express();
@@ -12,6 +13,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/doctors', require('./routes/doctors'));
 app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/messages', require('./routes/messages'));
+app.use('/api/clinics', clinicRoutes);
 
 app.get('/api/test', async (req, res) => {
     try {
