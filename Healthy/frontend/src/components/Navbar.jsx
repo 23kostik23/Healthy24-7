@@ -17,7 +17,7 @@ export default function Navbar() {
       </div>
       <div className="flex items-center gap-6">
         <Link to="/dashboard" className="text-sm font-bold text-slate-600 hover:text-sky-600 transition-colors">
-          {user.role === 1 ? 'Робоча панель' : 'Пошук лікарів'}
+          {user.role === 1 ? 'Робоча панель' : 'Пошук лікарів/клінік'}
         </Link>
         {user.role === 0 && (
           <Link to="/myAppointments" className="text-sm font-bold text-slate-600 hover:text-sky-600 transition-colors">

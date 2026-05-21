@@ -50,7 +50,7 @@ router.get('/:clinicId', async (req, res) => {
 
         res.json({
             clinic: clinicResult.rows[0],
-            doctors: doctorsResult.rows // ОБОВ'ЯЗКОВО переконайся, що це поле є в JSON
+            doctors: doctorsResult.rows 
         });
     } catch (err) {
         console.error(err.message);

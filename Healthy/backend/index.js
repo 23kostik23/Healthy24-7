@@ -14,6 +14,8 @@ app.use('/api/doctors', require('./routes/doctors'));
 app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/messages', require('./routes/messages'));
 app.use('/api/clinics', clinicRoutes);
+app.use('/api/services', require('./routes/services'));
+app.use('/api/reviews', require('./routes/reviews'));
 
 app.get('/api/test', async (req, res) => {
     try {

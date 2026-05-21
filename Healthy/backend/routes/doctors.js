@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 
-// 1. Отримати список всіх лікарів (для пошуку на фронтенді)
+//Отримати список всіх лікарів (для пошуку на фронтенді)
 router.get('/', async (req, res) => {
     try {
         const result = await pool.query(
@@ -24,24 +24,21 @@ router.get('/', async (req, res) => {
     }
 });
 
-// 2. Збереження або оновлення робочого часу (Таблиця Schedule)
+// Збереження або оновлення робочого часу (Таблиця Schedule)
 router.post('/schedule', async (req, res) => {
     const { doctorId, dayOfWeek, startTime, endTime } = req.body;
     try {
-        // Перевіряємо, чи вже є запис на цей день
         const checkQuery = await pool.query(
             'SELECT * FROM Schedule WHERE DoctorID = $1 AND DayOfWeek = $2',
             [doctorId, dayOfWeek]
         );
 
         if (checkQuery.rows.length > 0) {
-            // Якщо є – оновлюємо час
             await pool.query(
                 'UPDATE Schedule SET StartTime = $1, EndTime = $2 WHERE DoctorID = $3 AND DayOfWeek = $4',
                 [startTime, endTime, doctorId, dayOfWeek]
             );
         } else {
-            // Якщо немає – створюємо новий
             await pool.query(
                 'INSERT INTO Schedule (DoctorID, DayOfWeek, StartTime, EndTime) VALUES ($1, $2, $3, $4)',
                 [doctorId, dayOfWeek, startTime, endTime]
@@ -54,7 +51,7 @@ router.post('/schedule', async (req, res) => {
     }
 });
 
-// 3. Приєднання лікаря до клініки
+// Приєднання лікаря до клініки
 router.put('/:id/clinic', async (req, res) => {
     const { id } = req.params;
     const { clinicId } = req.body;

@@ -8,6 +8,9 @@ export default function MyAppointments() {
   const [activeChatId, setActiveChatId] = useState(null);
   const [loading, setLoading] = useState(true);
   const user = JSON.parse(localStorage.getItem('user') || '{}');
+  
+  const [reviewModal, setReviewModal] = useState({ isOpen: false, doctorId: null, doctorName: '' });
+  const [reviewData, setReviewData] = useState({ rating: 5, comment: '' });
 
   useEffect(() => {
     const fetchAppointments = async () => {
@@ -26,6 +29,32 @@ export default function MyAppointments() {
   const formatDate = (dateString) => {
     const options = { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
     return new Date(dateString).toLocaleDateString('uk-UA', options);
+  };
+
+const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    
+    const currentPatientId = user.id || user.userid || user.UserID;
+
+    if (!currentPatientId || !reviewModal.doctorId) {
+      alert(`Помилка даних! PatientID: ${currentPatientId}, DoctorID: ${reviewModal.doctorId}. Перевірте консоль.`);
+      return;
+    }
+
+    try {
+        await axios.post('http://localhost:5000/api/reviews', {
+            patientId: currentPatientId,
+            doctorId: reviewModal.doctorId,
+            rating: parseInt(reviewData.rating),
+            comment: reviewData.comment
+        });
+        alert('Дякуємо за ваш відгук! Його успішно збережено.');
+        setReviewModal({ isOpen: false, doctorId: null, doctorName: '' });
+        setReviewData({ rating: 5, comment: '' });
+    } catch (err) { 
+      console.error(err);
+      alert('Помилка відправки відгуку.'); 
+    }
   };
 
   const now = new Date();
@@ -75,13 +104,49 @@ export default function MyAppointments() {
                     </div>
                   </div>
                 </div>
-                <button onClick={() => setActiveChatId(activeChatId === app.appointmentid ? null : app.appointmentid)} className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeChatId === app.appointmentid ? 'bg-slate-800 text-white' : 'bg-sky-600 text-white hover:bg-sky-700'}`}>
-                  {activeChatId === app.appointmentid ? 'Закрити чат' : 'Переглянути чат'}
-                </button>
+                
+                <div className="flex items-center gap-2">
+                  {activeTab === 'past' && app.status !== 2 && (
+                    <button 
+                      onClick={() => setReviewModal({ isOpen: true, doctorId: app.doctorid, doctorName: app.doctorname })}
+                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                    >
+                      ⭐ Залишити відгук
+                    </button>
+                  )}
+
+                  <button onClick={() => setActiveChatId(activeChatId === app.appointmentid ? null : app.appointmentid)} className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeChatId === app.appointmentid ? 'bg-slate-800 text-white' : 'bg-sky-600 text-white hover:bg-sky-700'}`}>
+                    {activeChatId === app.appointmentid ? 'Закрити чат' : 'Переглянути чат'}
+                  </button>
+                </div>
               </div>
               {activeChatId === app.appointmentid && <div className="mt-2"><Chat appointmentId={app.appointmentid} currentUserId={user.id} /></div>}
             </div>
           ))}
+        </div>
+      )}
+
+      {reviewModal.isOpen && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <h3 className="font-bold text-lg text-slate-800 mb-2">Написати відгук</h3>
+            <p className="text-xs text-slate-400 mb-4">Поділіться враженнями від візиту до лікаря: <span className="font-bold text-slate-600">{reviewModal.doctorName}</span></p>
+            
+            <form onSubmit={handleReviewSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Ваша оцінка (від 1 до 5)</label>
+                <input type="number" min="1" max="5" value={reviewData.rating} onChange={e => setReviewData({...reviewData, rating: e.target.value})} className="w-full border rounded-xl p-2.5 outline-none text-sm focus:border-sky-500" required />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Коментар</label>
+                <textarea value={reviewData.comment} onChange={e => setReviewData({...reviewData, comment: e.target.value})} rows="4" placeholder="Опишіть якість обслуговування..." className="w-full border rounded-xl p-2.5 outline-none text-sm focus:border-sky-500" required></textarea>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setReviewModal({ isOpen: false, doctorId: null, doctorName: '' })} className="text-slate-500 hover:text-slate-700 font-bold px-4 py-2 text-sm cursor-pointer">Скасувати</button>
+                <button type="submit" className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2 rounded-xl text-sm transition-colors cursor-pointer">Надіслати відгук</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

@@ -27,7 +27,6 @@ export default function Register() {
     try {
       const response = await axios.post('http://localhost:5000/api/auth/register', formData);
       
-      // Якщо все ок, зберігаємо токен
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
 

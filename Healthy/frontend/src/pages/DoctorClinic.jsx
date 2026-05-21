@@ -29,9 +29,12 @@ export default function DoctorClinic({ doctorId }) {
       if (myClinicRes.data && myClinicRes.data.clinicid) {
         setClinicId(myClinicRes.data.clinicid);
         setFormData({
-          name: myClinicRes.data.name || '', address: myClinicRes.data.address || '', city: myClinicRes.data.city || '',
-          latitude: parseFloat(myClinicRes.data.latitude) || 50.4501, longitude: parseFloat(myClinicRes.data.longitude) || 30.5234,
-          description: myClinicRes.data.description || ''
+          name: myClinicRes.data.name || '', 
+          address: myClinicRes.data.address || '', 
+          city: myClinicRes.data.city || '',
+          latitude: parseFloat(myClinicRes.data.latitude) || 50.4501, 
+          longitude: parseFloat(myClinicRes.data.longitude) || 30.5234,
+          description: myClinicRes.data.description || '' 
         });
       }
       setAllClinics(allClinicsRes.data || []);
@@ -117,12 +120,14 @@ export default function DoctorClinic({ doctorId }) {
         </div>
 
         <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
-          <h3 className="text-lg font-bold mb-4 text-slate-800">{clinicId ? '✏️ Редагувати вашу клініку' : '+ Створити нову клініку'}</h3>
+          <h3 className="text-lg font-bold mb-4 text-slate-800">{clinicId ? 'Редагувати вашу клініку' : '+ Створити нову клініку'}</h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Назва клініки" required className="w-full rounded-xl border px-4 py-2 outline-none focus:border-sky-500" />
             <input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="Місто" required className="w-full rounded-xl border px-4 py-2 outline-none focus:border-sky-500" />
             <input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Адреса" required className="w-full rounded-xl border px-4 py-2 outline-none focus:border-sky-500" />
             
+            <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Опис клініки (необов'язково)" rows={4} className="w-full rounded-xl border px-4 py-2 outline-none focus:border-sky-500 resize-none" />
+
             <div>
               <p className="text-xs font-bold text-sky-600 uppercase mb-1">Координати (Клікніть на карту нижче)</p>
               <div className="flex gap-2">

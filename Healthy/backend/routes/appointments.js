@@ -143,6 +143,7 @@ router.get('/patient/:patientId', async (req, res) => {
         const result = await pool.query(
             `SELECT 
                 a.appointmentid, 
+                a.doctorid, 
                 a.appointmentdate, 
                 a.oldappointmentdate, 
                 a.status, 

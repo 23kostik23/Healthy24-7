@@ -34,7 +34,6 @@ router.post('/register', async (req, res) => {
 
         await pool.query('COMMIT');
 
-        // Створюємо JWT Токен
         const token = jwt.sign(
             { id: userId, role: newUser.rows[0].role },
             process.env.JWT_SECRET,
