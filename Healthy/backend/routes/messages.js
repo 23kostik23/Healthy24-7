@@ -7,7 +7,17 @@ router.get('/:appointmentId', async (req, res) => {
 
     try {
         const result = await pool.query(
-            'SELECT * FROM messages WHERE appointmentid = $1 ORDER BY sentat ASC',
+            `SELECT m.messageid,
+                    m.appointmentid,
+                    m.senderid,
+                    m.content,
+                    m.sentat,
+                    u.fullname,
+                    u.role
+             FROM messages m
+             JOIN users u ON u.userid = m.senderid
+             WHERE m.appointmentid = $1
+             ORDER BY m.sentat ASC, m.messageid ASC`,
             [appointmentId]
         );
         res.json(result.rows);
@@ -22,8 +32,20 @@ router.post('/send', async (req, res) => {
 
     try {
         const newMessage = await pool.query(
-            `INSERT INTO messages (appointmentid, senderid, content) 
-             VALUES ($1, $2, $3) RETURNING *`,
+            `WITH inserted AS (
+                 INSERT INTO messages (appointmentid, senderid, content)
+                 VALUES ($1, $2, $3)
+                 RETURNING messageid, appointmentid, senderid, content, sentat
+             )
+             SELECT i.messageid,
+                    i.appointmentid,
+                    i.senderid,
+                    i.content,
+                    i.sentat,
+                    u.fullname,
+                    u.role
+             FROM inserted i
+             JOIN users u ON u.userid = i.senderid`,
             [appointmentId, senderId, content]
         );
         res.status(201).json(newMessage.rows[0]);

@@ -30,12 +30,12 @@ export default function DoctorClinic({ doctorId }) {
   useEffect(() => {
     const fetchMyClinic = async () => {
       try {
-        const docsRes = await axios.get('http://localhost:5000/api/doctors');
+        const docsRes = await axios.get('http://10.223.194.201:5000/api/doctors');
         const myDocInfo = docsRes.data.find(d => d.userid === doctorId);
 
         if (myDocInfo && myDocInfo.clinicid) {
           setClinicId(myDocInfo.clinicid);
-          const clinicRes = await axios.get(`http://localhost:5000/api/clinics/${myDocInfo.clinicid}`);
+          const clinicRes = await axios.get(`http://10.223.194.201:5000/api/clinics/${myDocInfo.clinicid}`);
           setFormData({
             name: clinicRes.data.clinic.name,
             address: clinicRes.data.clinic.address,
@@ -63,10 +63,10 @@ export default function DoctorClinic({ doctorId }) {
     
     try {
       if (clinicId) {
-        await axios.put(`http://localhost:5000/api/clinics/${clinicId}`, formData);
+        await axios.put(`http://10.223.194.201:5000/api/clinics/${clinicId}`, formData);
         setMessage(' Дані клініки успішно оновлено!');
       } else {
-        const res = await axios.post('http://localhost:5000/api/clinics', { ...formData, doctorId });
+        const res = await axios.post('http://10.223.194.201:5000/api/clinics', { ...formData, doctorId });
         setClinicId(res.data.clinic.clinicid);
         setMessage(' Клініку створено та прив\'язано до вашого профілю!');
       }

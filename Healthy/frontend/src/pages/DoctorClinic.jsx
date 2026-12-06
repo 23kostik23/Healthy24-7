@@ -22,8 +22,8 @@ export default function DoctorClinic({ doctorId }) {
   const fetchData = async () => {
     try {
       const [myClinicRes, allClinicsRes] = await Promise.all([
-        axios.get(`http://localhost:5000/api/clinics/doctor/${doctorId}`),
-        axios.get('http://localhost:5000/api/clinics')
+        axios.get(`http://10.223.194.201:5000/api/clinics/doctor/${doctorId}`),
+        axios.get('http://10.223.194.201:5000/api/clinics')
       ]);
       
       if (myClinicRes.data && myClinicRes.data.clinicid) {
@@ -50,10 +50,10 @@ export default function DoctorClinic({ doctorId }) {
     e.preventDefault(); setMessage('');
     try {
       if (clinicId) {
-        await axios.put(`http://localhost:5000/api/clinics/${clinicId}`, formData);
+        await axios.put(`http://10.223.194.201:5000/api/clinics/${clinicId}`, formData);
         setMessage('Дані клініки успішно оновлено!');
       } else {
-        const res = await axios.post('http://localhost:5000/api/clinics', { ...formData, doctorId });
+        const res = await axios.post('http://10.223.194.201:5000/api/clinics', { ...formData, doctorId });
         setClinicId(res.data.clinic.clinicid);
         setMessage('Клініку створено та прив\'язано до вашого профілю!');
       }
@@ -63,7 +63,7 @@ export default function DoctorClinic({ doctorId }) {
 
   const handleJoinClinic = async (selectedClinicId) => {
     try {
-      await axios.put(`http://localhost:5000/api/doctors/${doctorId}/clinic`, { clinicId: selectedClinicId });
+      await axios.put(`http://10.223.194.201:5000/api/doctors/${doctorId}/clinic`, { clinicId: selectedClinicId });
       setMessage('Ви успішно приєдналися до клініки!');
       fetchData();
     } catch (err) { alert('Помилка приєднання. Перевірте наявність роуту PUT /api/doctors/:id/clinic на бекенді.'); }

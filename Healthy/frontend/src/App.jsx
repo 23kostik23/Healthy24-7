@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard'; 
 import MyAppointments from './pages/MyAppointments';
 import Layout from './components/Layout';
+import AccessibilityControls from './pages/AccessibilityControls';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route path="/myAppointments" element={<MyAppointments />} />
         </Route>
       </Routes>
+      <AccessibilityControls />
     </Router>
   );
 }

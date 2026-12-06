@@ -19,7 +19,7 @@ export default function DoctorSchedule({ doctorId }) {
 
   const fetchAppointments = async () => {
     try {
-      const response = await axios.get(`http://localhost:5000/api/appointments/doctor/${doctorId}`);
+      const response = await axios.get(`http://10.223.194.201:5000/api/appointments/doctor/${doctorId}`);
       setAppointments(response.data);
       setLoading(false);
     } catch (err) { setLoading(false); }
@@ -34,7 +34,7 @@ export default function DoctorSchedule({ doctorId }) {
   const handleSaveSchedule = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/doctors/schedule', {
+      await axios.post('http://10.223.194.201:5000/api/doctors/schedule', {
         doctorId, dayOfWeek, startTime, endTime
       });
       alert('Робочий час успішно додано!');
@@ -46,7 +46,7 @@ export default function DoctorSchedule({ doctorId }) {
   const handleCancel = async (appointmentId) => {
     if (!window.confirm('Скасувати прийом?')) return;
     try {
-      await axios.put(`http://localhost:5000/api/appointments/cancel/${appointmentId}`);
+      await axios.put(`http://10.223.194.201:5000/api/appointments/cancel/${appointmentId}`);
       fetchAppointments();
     } catch (err) { alert('Не вдалося скасувати прийом.'); }
   };
@@ -54,7 +54,7 @@ export default function DoctorSchedule({ doctorId }) {
   const handleRescheduleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.put(`http://localhost:5000/api/appointments/reschedule/${selectedAppointment.appointmentid}`, { newDate, newTime });
+      await axios.put(`http://10.223.194.201:5000/api/appointments/reschedule/${selectedAppointment.appointmentid}`, { newDate, newTime });
       setIsModalOpen(false); fetchAppointments();
     } catch (err) { alert('Не вдалося перенести.'); }
   };

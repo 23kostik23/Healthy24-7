@@ -13,7 +13,7 @@ export default function DoctorServices({ doctorId }) {
   const fetchServices = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`http://localhost:5000/api/services/doctor/${doctorId}`);
+      const res = await axios.get(`http://10.223.194.201:5000/api/services/doctor/${doctorId}`);
       
       if (Array.isArray(res.data)) {
         setServices(res.data);
@@ -50,9 +50,9 @@ export default function DoctorServices({ doctorId }) {
 
     try {
       if (editingId) {
-        await axios.put(`http://localhost:5000/api/services/${editingId}`, form);
+        await axios.put(`http://10.223.194.201:5000/api/services/${editingId}`, form);
       } else {
-        await axios.post('http://localhost:5000/api/services', {
+        await axios.post('http://10.223.194.201:5000/api/services', {
           doctorId,
           ...form
         });
@@ -78,7 +78,7 @@ export default function DoctorServices({ doctorId }) {
   const handleDelete = async (serviceId) => {
     if (!window.confirm('Удалить эту услугу?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/services/${serviceId}`);
+      await axios.delete(`http://10.223.194.201:5000/api/services/${serviceId}`);
       await fetchServices();
     } catch (err) {
       alert(err.response?.data?.message || 'Не вдалося видалити послугу');

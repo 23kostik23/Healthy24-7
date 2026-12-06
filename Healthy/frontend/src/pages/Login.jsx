@@ -16,7 +16,7 @@ export default function Login() {
     setError('');
 
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/login', formData);
+      const response = await axios.post(`http://${window.location.hostname}:5000/api/auth/login`, formData);
       
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
@@ -37,6 +37,12 @@ export default function Login() {
           <h2 className="text-3xl font-bold text-sky-600">Healthy <span className="text-slate-400 font-light">24/7</span></h2>
           <p className="text-slate-500 mt-2">Вітаємо! Увійдіть у свій аккаунт</p>
         </div>
+
+        {error && (
+          <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-600">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>

@@ -4,26 +4,24 @@ const pool = require('../db');
 
 router.get('/slots/:doctorId', async (req, res) => {
     const { doctorId } = req.params;
-    const { date } = req.query; 
+    const { date } = req.query;
 
     if (!date) {
         return res.status(400).json({ error: 'Необхідно вказати дату (параметр date)' });
     }
 
     try {
-        const targetDate = new Date(date);
+        const targetDate = new Date(`${date}T00:00:00`);
         const dayOfWeek = targetDate.getDay();
 
         const scheduleResult = await pool.query(
-            'SELECT starttime, endtime FROM schedule WHERE doctorid = $1 AND dayofweek = $2',
+            'SELECT starttime, endtime FROM schedule WHERE doctorid = $1 AND dayofweek = $2 ORDER BY starttime',
             [doctorId, dayOfWeek]
         );
 
         if (scheduleResult.rows.length === 0) {
-            return res.json([]); 
+            return res.json([]);
         }
-
-        const { starttime, endtime } = scheduleResult.rows[0];
 
         const bookedResult = await pool.query(
             `SELECT appointmentdate FROM appointments 
@@ -38,25 +36,25 @@ router.get('/slots/:doctorId', async (req, res) => {
         });
 
         const slots = [];
-        let current = new Date(`${date}T${starttime}`);
-        const end = new Date(`${date}T${endtime}`);
         const now = new Date();
 
-        while (current < end) {
-            const timeString = current.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+        for (const row of scheduleResult.rows) {
+            let current = new Date(`${date}T${row.starttime}`);
+            const end = new Date(`${date}T${row.endtime}`);
 
-            const isBooked = bookedSlots.includes(timeString);
-            
-            let isPast = false;
-            if (targetDate.toDateString() === now.toDateString()) {
-                isPast = current <= now;
+            while (current < end) {
+                const timeString = current.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+                const isBooked = bookedSlots.includes(timeString);
+                const isPast = current <= now;
+
+                slots.push({
+                    time: timeString,
+                    isBooked,
+                    isPast
+                });
+
+                current.setMinutes(current.getMinutes() + 30);
             }
-
-            if (!isBooked && !isPast) {
-                slots.push(timeString);
-            }
-
-            current.setMinutes(current.getMinutes() + 30);
         }
 
         res.json(slots);

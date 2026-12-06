@@ -15,7 +15,7 @@ export default function MyAppointments() {
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
-        const response = await axios.get(`http://localhost:5000/api/appointments/patient/${user.id}`);
+        const response = await axios.get(`http://10.223.194.201:5000/api/appointments/patient/${user.id}`);
         setAppointments(response.data);
       } catch (err) {
         console.error('Помилка при завантаженні записів:', err);
@@ -42,7 +42,7 @@ const handleReviewSubmit = async (e) => {
     }
 
     try {
-        await axios.post('http://localhost:5000/api/reviews', {
+        await axios.post('http://10.223.194.201:5000/api/reviews', {
             patientId: currentPatientId,
             doctorId: reviewModal.doctorId,
             rating: parseInt(reviewData.rating),
