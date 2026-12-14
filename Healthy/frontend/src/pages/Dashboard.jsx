@@ -5,6 +5,8 @@ import Chat from './Chat';
 import DoctorSchedule from './DoctorSchedule';
 import DoctorClinic from './DoctorClinic';
 import DoctorServices from './DoctorServices';
+import GuestLanding from './GuestLanding';
+import AdminDashboard from './AdminDashboard';
 
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -217,8 +219,14 @@ export default function Dashboard() {
       (clinic.name || '').toLowerCase().includes(query) ||
       (clinic.city || '').toLowerCase().includes(query)
   );
+  if (!user?.id) {
+    return <GuestLanding />;
+  }
 
-  // Ролі лікаря цей редизайн не стосується — блок залишено без змін
+  if (user.role === 2) {
+    return <AdminDashboard />;
+  }
+  
   if (user.role === 1) {
     return (
       <div>
